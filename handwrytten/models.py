@@ -198,6 +198,46 @@ class Bundle:
         )
 
 
+@dataclass
+class BoxWrap:
+    """A wrap a gift box can ship in.
+
+    Pass the ``id`` with a ``bundle_id`` listed in ``bundle_ids`` to
+    ``orders.send()`` / ``basket.add_order()`` via the ``box_wrap_id``
+    parameter.
+    """
+
+    id: int
+    name: str
+    description: str | None = None
+    preview_url: str | None = None
+    bundle_ids: list[int] = field(default_factory=list)
+    raw: dict = field(default_factory=dict, repr=False)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> BoxWrap:
+        return cls(
+            id=_to_int(data.get("id")),
+            name=data.get("name", ""),
+            description=data.get("description") or None,
+            preview_url=data.get("preview_url") or None,
+            bundle_ids=[int(b) for b in data.get("bundle_ids") or []],
+            raw=data,
+        )
+
+
+@dataclass
+class BoxWrapCatalog:
+    """Result of ``box_wraps.list()``.
+
+    ``defaults`` maps each gift box ID to the wrap ID used when an order
+    omits ``box_wrap_id``.
+    """
+
+    wraps: list[BoxWrap] = field(default_factory=list)
+    defaults: dict[int, int] = field(default_factory=dict)
+
+
 class ZoneType:
     """Content type for a custom card zone (header, main, footer, back)."""
 

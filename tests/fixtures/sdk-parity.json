@@ -49,6 +49,28 @@
     "quantity": 120,
     "sort_no": 1
   },
+  "box_wraps": {
+    "httpCode": 200,
+    "status": "ok",
+    "wraps": [
+      {
+        "id": 5,
+        "name": "Holiday",
+        "description": "Red and gold",
+        "preview_url": "https://example.com/holiday.png",
+        "is_private": false,
+        "sort_no": 1,
+        "access": "public",
+        "team_eligible": true,
+        "bundle_ids": [
+          3
+        ]
+      }
+    ],
+    "defaults": {
+      "3": 5
+    }
+  },
   "inline": {
     "to_first_name": "Jane",
     "to_last_name": "Doe",
@@ -68,6 +90,7 @@
     ],
     "return_address_id": 99,
     "bundle_id": 3,
+    "box_wrap_id": 5,
     "delivery_confirmation": 2,
     "stamp_option_id": 2
   },
@@ -103,6 +126,9 @@
       "list"
     ],
     "BundlesResource": [
+      "list"
+    ],
+    "BoxWrapsResource": [
       "list"
     ],
     "QRCodesResource": [

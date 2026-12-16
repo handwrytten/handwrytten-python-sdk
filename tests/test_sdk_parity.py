@@ -118,6 +118,28 @@ def test_bundle_envelopes(client, mock_api, key):
     assert bundle.raw == FIXTURE["bundle"]
 
 
+@pytest.mark.parametrize("bundle_id", [None, 3])
+def test_box_wraps(client, mock_api, bundle_id):
+    mock_api.get(BASE + "box-wraps", json=FIXTURE["box_wraps"])
+    catalog = client.box_wraps.list(bundle_id=bundle_id)
+    assert mock_api.calls[0].request.url == BASE + "box-wraps" + ("?bundle_id=3" if bundle_id else "")
+    wrap = catalog.wraps[0]
+    assert (wrap.id, wrap.name, wrap.description, wrap.bundle_ids) == (5, "Holiday", "Red and gold", [3])
+    assert wrap.preview_url == "https://example.com/holiday.png"
+    assert wrap.raw == FIXTURE["box_wraps"]["wraps"][0]
+    assert catalog.defaults == {3: 5}
+
+
+def test_send_single_box_wrap(client, mock_api):
+    mock_api.post(BASE + "orders/singleStepOrder", json={"status": "ok"})
+    client.orders.send_single(card_id="100", font_label="David", message="Hi",
+                              recipient={"firstName": "Jane", "lastName": "Doe", "street1": "123 Main",
+                                         "city": "Phoenix", "state": "AZ", "zip": "85001"},
+                              bundle_id=3, box_wrap_id=5)
+    body = json.loads(mock_api.calls[0].request.body)
+    assert (body["bundle_id"], body["box_wrap_id"]) == (3, 5)
+
+
 @pytest.mark.parametrize("value,expected", [(False, 0), (True, 1), (0, 0), (1, 1), (2, 2)])
 def test_delivery_confirmation(client, mock_api, value, expected):
     mock_api.post(BASE + "orders/placeBasket", json={"ok": True})
@@ -132,7 +154,7 @@ def test_saved_recipient_payload(client, mock_api):
     mock_api.post(BASE + "basket/send", json={"ok": True})
     client.orders.send(card_id="100", font="hwDavid", recipient=[1, 2], sender=99,
                        message="Hello", wishes="Best", delivery_confirmation=2, stamp_option_id=2,
-                       bundle_id=3)
+                       bundle_id=3, box_wrap_id=5)
     assert json.loads(mock_api.calls[0].request.body) == FIXTURE["saved_order"]
 
 

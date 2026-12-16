@@ -9,6 +9,7 @@ from handwrytten.resources import (
     AddressBookResource,
     AuthResource,
     BasketResource,
+    BoxWrapsResource,
     BundlesResource,
     CardsResource,
     CustomCardsResource,
@@ -84,6 +85,7 @@ class Handwrytten:
         self.gift_cards = GiftCardsResource(self._http)
         self.inserts = InsertsResource(self._http)
         self.bundles = BundlesResource(self._http)
+        self.box_wraps = BoxWrapsResource(self._http)
         self.qr_codes = QRCodesResource(self._http)
         self.address_book = AddressBookResource(self._http)
         self.shipping = ShippingResource(self._http)
