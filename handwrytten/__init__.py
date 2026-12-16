@@ -29,6 +29,8 @@ from handwrytten.exceptions import (
     ServerError,
 )
 from handwrytten.models import (
+    BoxWrap,
+    BoxWrapCatalog,
     Bundle,
     Card,
     Country,
@@ -56,6 +58,8 @@ from handwrytten.models import (
 __all__ = [
     "AuthenticationError",
     "BadRequestError",
+    "BoxWrap",
+    "BoxWrapCatalog",
     "Bundle",
     "Card",
     "Country",

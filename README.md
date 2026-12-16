@@ -341,6 +341,19 @@ client.orders.send(
     bundle_id=bundles[0].id,
     recipient={...},
 )
+
+# List the wraps a gift box can ship in, and pick one (omit box_wrap_id to
+# use the gift box's default wrap)
+catalog = client.box_wraps.list(bundle_id=bundles[0].id)
+print(f"Default wrap: {catalog.defaults.get(bundles[0].id)}")
+client.orders.send(
+    card_id="12345",
+    font="hwDavid",
+    message="Happy holidays!",
+    bundle_id=bundles[0].id,
+    box_wrap_id=catalog.wraps[0].id,
+    recipient={...},
+)
 ```
 
 ### QR Codes
@@ -544,6 +557,7 @@ except HandwryttenError as e:
 | `client.gift_cards` | `list()` |
 | `client.inserts` | `list(include_historical)` |
 | `client.bundles` | `list()` |
+| `client.box_wraps` | `list(bundle_id=None)` |
 | `client.qr_codes` | `list()`, `create()`, `delete()`, `frames()` |
 | `client.address_book` | `list_recipients()`, `add_recipient()`, `update_recipient()`, `delete_recipient()`, `list_senders()`, `add_sender()`, `delete_sender()`, `countries()`, `states(country)` |
 | `client.shipping` | `stamp_options()` |

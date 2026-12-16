@@ -8,6 +8,8 @@ from typing import Any
 from handwrytten.exceptions import HandwryttenError
 from handwrytten.http_client import HttpClient
 from handwrytten.models import (
+    BoxWrap,
+    BoxWrapCatalog,
     Bundle,
     Card,
     Country,
@@ -623,6 +625,37 @@ class BundlesResource:
 
 
 # ---------------------------------------------------------------------------
+# Box wraps (gift box wrapping)
+# ---------------------------------------------------------------------------
+
+class BoxWrapsResource:
+    """Browse the wraps a gift box can ship in."""
+
+    def __init__(self, http: HttpClient):
+        self._http = http
+
+    def list(self, bundle_id: int | None = None) -> BoxWrapCatalog:
+        """Get the box wraps available to your account.
+
+        Args:
+            bundle_id: Only wraps for this gift box. Omit for all your gift
+                boxes.
+
+        Returns:
+            BoxWrapCatalog with ``wraps`` and ``defaults``, which maps each
+            gift box ID to the wrap used when an order passes ``bundle_id``
+            without ``box_wrap_id``. Has no wraps if your account is not
+            allowed to purchase gift boxes.
+        """
+        params = {"bundle_id": bundle_id} if bundle_id is not None else None
+        data = self._http.get("box-wraps", params=params)
+        return BoxWrapCatalog(
+            wraps=[BoxWrap.from_dict(w) for w in data.get("wraps", [])],
+            defaults={int(k): int(v) for k, v in data.get("defaults", {}).items()},
+        )
+
+
+# ---------------------------------------------------------------------------
 # QR Codes
 # ---------------------------------------------------------------------------
 
@@ -1128,6 +1161,7 @@ class BasketResource:
         denomination_id: int | None = None,
         insert_id: int | None = None,
         bundle_id: int | None = None,
+        box_wrap_id: int | None = None,
         signature_id: int | None = None,
         signature2_id: int | None = None,
         date_send: str | None = None,
@@ -1172,6 +1206,9 @@ class BasketResource:
             bundle_id: Gift box ID from ``client.bundles.list()``. US
                 recipients only; cannot be combined with ``insert_id`` or
                 ``denomination_id``.
+            box_wrap_id: Wrap for the gift box, from
+                ``client.box_wraps.list()``. Requires ``bundle_id``; omitted,
+                the gift box's default wrap is used.
             signature_id: Signature ID for the wishes section.
             signature2_id: Signature ID for the main message block.
             date_send: Scheduled send date.
@@ -1269,6 +1306,8 @@ class BasketResource:
             body["insert_id"] = int(insert_id)
         if bundle_id is not None:
             body["bundle_id"] = int(bundle_id)
+        if box_wrap_id is not None:
+            body["box_wrap_id"] = int(box_wrap_id)
         if signature_id is not None:
             body["signature_id"] = int(signature_id)
         if signature2_id is not None:
@@ -1547,6 +1586,7 @@ class OrdersResource:
         denomination_id: int | None = None,
         insert_id: int | None = None,
         bundle_id: int | None = None,
+        box_wrap_id: int | None = None,
         credit_card_id: int | None = None,
         coupon_code: str | None = None,
         date_send: str | None = None,
@@ -1606,6 +1646,9 @@ class OrdersResource:
             bundle_id: Gift box ID from ``client.bundles.list()``. US
                 recipients only; cannot be combined with ``insert_id`` or
                 ``denomination_id``.
+            box_wrap_id: Wrap for the gift box, from
+                ``client.box_wraps.list()``. Requires ``bundle_id``; omitted,
+                the gift box's default wrap is used.
             credit_card_id: Credit card on file to charge.
             coupon_code: Promotional coupon code.
             date_send: Scheduled send date.
@@ -1807,6 +1850,8 @@ class OrdersResource:
             place_kwargs["insert_id"] = insert_id
         if bundle_id is not None:
             place_kwargs["bundle_id"] = bundle_id
+        if box_wrap_id is not None:
+            place_kwargs["box_wrap_id"] = box_wrap_id
         if date_send is not None:
             place_kwargs["date_send"] = date_send
         if delivery_confirmation is not None:
@@ -1856,6 +1901,7 @@ class OrdersResource:
         denomination_id: int | None = None,
         insert_id: int | None = None,
         bundle_id: int | None = None,
+        box_wrap_id: int | None = None,
         credit_card_id: int | None = None,
         coupon_code: str | None = None,
         date_send: str | None = None,
@@ -1896,6 +1942,9 @@ class OrdersResource:
             bundle_id: Gift box ID from ``client.bundles.list()``. US
                 recipients only; cannot be combined with ``insert_id`` or
                 ``denomination_id``.
+            box_wrap_id: Wrap for the gift box, from
+                ``client.box_wraps.list()``. Requires ``bundle_id``; omitted,
+                the gift box's default wrap is used.
             credit_card_id: Credit card on file to charge.
             coupon_code: Promotional coupon code.
             date_send: Scheduled send date.
@@ -1948,6 +1997,8 @@ class OrdersResource:
             body["insert_id"] = insert_id
         if bundle_id is not None:
             body["bundle_id"] = bundle_id
+        if box_wrap_id is not None:
+            body["box_wrap_id"] = box_wrap_id
         if credit_card_id is not None:
             body["credit_card_id"] = credit_card_id
         if coupon_code is not None:
